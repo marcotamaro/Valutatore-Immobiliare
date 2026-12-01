@@ -39,5 +39,19 @@ export const CATEGORIE_CATASTALI = [
 
 const DESCRIZIONI = Object.fromEntries(CATEGORIE_CATASTALI.flatMap(([, voci]) => voci));
 
-// "A/2" -> "Abitazioni di tipo civile"
-export const descrizioneCategoria = (cod) => DESCRIZIONI[cod] || "";
+// Versioni brevi per il report, così codice e descrizione stanno su una riga sola
+const BREVI = {
+  "A/9": "Castelli e palazzi di pregio", "A/11": "Alloggi tipici dei luoghi",
+  "B/1": "Collegi, conventi, caserme", "B/2": "Case di cura (senza lucro)", "B/6": "Biblioteche, musei, gallerie",
+  "B/7": "Cappelle e oratori privati", "B/8": "Magazzini sotterranei",
+  "C/2": "Magazzini, cantine, soffitte", "C/3": "Laboratori artigiani", "C/4": "Impianti sportivi (senza lucro)",
+  "C/5": "Stabilimenti balneari", "C/6": "Autorimesse, box e posti auto",
+  "D/3": "Teatri, cinema, sale spettacoli", "D/4": "Case di cura (con lucro)", "D/5": "Banche e assicurazioni",
+  "D/6": "Impianti sportivi (con lucro)", "D/7": "Fabbricati industriali", "D/8": "Fabbricati commerciali",
+  "D/9": "Edifici galleggianti o sospesi", "D/10": "Fabbricati produttivi agricoli",
+  "E/2": "Ponti a pedaggio", "E/3": "Costruzioni per esigenze pubbliche", "E/4": "Recinti per esigenze pubbliche",
+  "E/6": "Fari, semafori, torri", "E/7": "Edifici di culto", "E/8": "Costruzioni cimiteriali", "E/9": "Altri edifici speciali",
+};
+
+// "A/2" -> "Abitazioni di tipo civile" (nel report la versione breve)
+export const descrizioneCategoria = (cod) => BREVI[cod] || DESCRIZIONI[cod] || "";

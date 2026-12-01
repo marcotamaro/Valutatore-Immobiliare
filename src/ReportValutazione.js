@@ -150,7 +150,7 @@ export default function ReportValutazione({ initialData = null, onBack = null })
     ...(data.catasto_altri || []).map((c) => ({ ...c, nome: String(c.descrizione || "").trim() || "Altro immobile" })),
   ].filter((u) => CAT_COLS.some(([k]) => pieno(u[k])));
   const catCols = CAT_COLS.filter(([k]) => unitaCatastali.some((u) => pieno(u[k])));
-  const catGrid = { display: "grid", gridTemplateColumns: ["1.35fr", ...catCols.map((c) => c[2])].join(" "), gap: 8, alignItems: "center" };
+  const catGrid = { display: "grid", gridTemplateColumns: ["1.35fr", ...catCols.map((c) => c[2])].map((f) => `minmax(0, ${f})`).join(" "), gap: 8, alignItems: "center" };
 
   const buildingChars = [
     data.anno_costruzione && ["Anno di costruzione", data.anno_costruzione],
@@ -266,7 +266,7 @@ export default function ReportValutazione({ initialData = null, onBack = null })
           <div className="cover-img-wrap" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
             {coverImg ? (<>
               <img src={coverImg} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-              <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0.10) 50%, ${accent}e0 100%)` }} />
+              <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0.10) 50%, ${accent}e0 100%)` }} />
             </>) : (<>
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(160deg, ${accent} 0%, ${accent}ee 55%, ${accent}bb 100%)` }} />
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 22px)" }} />
@@ -276,9 +276,8 @@ export default function ReportValutazione({ initialData = null, onBack = null })
             </>)}
           </div>
 
-          {/* Riga superiore */}
-          <div style={{ position: "absolute", top: 40, left: 56, right: 56, display: "flex", justifyContent: "space-between", fontSize: 10, letterSpacing: "3px", textTransform: "uppercase", color: "rgba(255,255,255,0.75)", fontWeight: 600 }}>
-            <span>{data.tipologia || "Immobile"}{data.zona ? ` · ${data.zona}` : ""}</span>
+          {/* Data in alto a destra (con ombra, leggibile anche sulle foto chiare) */}
+          <div style={{ position: "absolute", top: 40, left: 56, right: 56, display: "flex", justifyContent: "flex-end", fontSize: 12.5, letterSpacing: "3px", textTransform: "uppercase", color: "#fff", fontWeight: 700, textShadow: "0 1px 3px rgba(0,0,0,0.55), 0 0 14px rgba(0,0,0,0.35)" }}>
             <span>{fmtDate(data.data_valutazione)}</span>
           </div>
 
@@ -287,8 +286,8 @@ export default function ReportValutazione({ initialData = null, onBack = null })
             <div style={{ fontSize: 12, letterSpacing: "4px", textTransform: "uppercase", color: "rgba(255,255,255,0.75)", marginBottom: 16 }}>{T("copertina_sopratitolo")}</div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 48, fontWeight: 900, color: "#fff", lineHeight: 1.08, margin: 0, textShadow: coverImg ? "0 2px 18px rgba(0,0,0,0.25)" : "none" }}>{data.titolo_valutazione || TT("copertina_titolo")}</h1>
             <div style={{ width: 60, height: 3, background: "rgba(255,255,255,0.6)", margin: "22px 0", borderRadius: 2 }} />
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: "#fff" }}>{data.indirizzo}{data.civico ? ` ${data.civico}` : ""}</div>
-            <div style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", marginTop: 6 }}>{[data.cap, data.citta].filter(Boolean).join(" ")}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 31, fontWeight: 600, lineHeight: 1.2, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.5), 0 0 16px rgba(0,0,0,0.3)" }}>{data.indirizzo}{data.civico ? ` ${data.civico}` : ""}</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(255,255,255,0.92)", marginTop: 6, textShadow: "0 1px 3px rgba(0,0,0,0.5)" }}>{[data.cap, data.citta].filter(Boolean).join(" ")}</div>
           </div>
 
           {/* Fascia agenzia con logo */}
@@ -350,9 +349,9 @@ export default function ReportValutazione({ initialData = null, onBack = null })
                   <div key={i} className="dr" style={{ ...catGrid, padding: "8px 14px", background: (oggettoRows.length + i) % 2 === 0 ? "#fafbfd" : "#fff", borderBottom: "1px solid #f0f1f4", fontSize: 13 }}>
                     <span style={{ color: "#777" }}>{u.nome}</span>
                     {catCols.map(([k]) => k === "categoria" ? (
-                      <span key={k}>
+                      <span key={k} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
                         <span style={{ fontWeight: 600, color: "#2a2a3e" }}>{pieno(u.categoria) ? u.categoria : "—"}</span>
-                        {descrizioneCategoria(u.categoria) && <span style={{ display: "block", fontSize: 11, color: "#888", marginTop: 1, lineHeight: 1.35 }}>{descrizioneCategoria(u.categoria)}</span>}
+                        {descrizioneCategoria(u.categoria) && <span style={{ fontSize: 11.5, color: "#888", marginLeft: 7 }}>{descrizioneCategoria(u.categoria)}</span>}
                       </span>
                     ) : (
                       <span key={k} style={{ fontWeight: 600, color: "#2a2a3e" }}>{pieno(u[k]) ? u[k] : "—"}</span>
