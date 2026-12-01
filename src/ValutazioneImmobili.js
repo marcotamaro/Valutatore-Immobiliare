@@ -448,6 +448,12 @@ export default function ValutazioneImmobili({ onSaved = null } = {}) {
                 <button onClick={() => document.getElementById("copertinaUpload")?.click()} style={{ padding: "14px 24px", borderRadius: 10, width: "100%", border: form.copertina_img ? `2px solid ${accent}40` : "2px dashed var(--border)", background: form.copertina_img ? `${accent}08` : "var(--input-bg)", cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "var(--font-body)", color: form.copertina_img ? accent : "var(--text-secondary)", display: "flex", alignItems: "center", gap: 8, justifyContent: "center" }}>
                   {form.copertina_img ? "✓ Immagine caricata — Clicca per sostituire" : "🖼️ Carica immagine di copertina"}
                 </button>
+                {!form.copertina_img && form.agenzia_copertina && (
+                  <div style={{ marginTop: 10, display: "flex", gap: 12, alignItems: "center", fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                    <img src={form.agenzia_copertina} alt="" style={{ width: 42, height: 59, objectFit: "cover", borderRadius: 4, border: "1px solid var(--border)", flex: "0 0 42px" }} />
+                    <span>Se non carichi un'immagine, in copertina va quella predefinita dell'agenzia.</span>
+                  </div>
+                )}
                 {form.copertina_img && (
                   <div style={{ marginTop: 10, position: "relative" }}>
                     <img src={form.copertina_img} alt="Copertina" style={{ width: "100%", maxHeight: 250, objectFit: "cover", borderRadius: 10, border: "1.5px solid var(--border)", display: "block" }} />

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { REPORT_TEXT_DEFAULTS, REPORT_TEXT_GROUPS, SEGNAPOSTO, mergeTexts, diffFromDefaults } from "./reportTexts";
+import { ridimensionaImmagine } from "./immagini";
+import FotoCerchio from "./FotoCerchio";
 
 const DEFAULT_ZONES = [
   { id: 1, nome: "Centro di pregio", descrizione: "" },
@@ -44,7 +46,7 @@ const GoogleStars = ({ rating }) => {
 export default function DatiAgenzia() {
   const [form, setForm] = useState({
     agenzia_nome: "", agenzia_indirizzo: "", agenzia_telefono: "", agenzia_email: "",
-    agenzia_colore: "#1a3a5c", agenzia_logo: null, agenzia_modus_operandi: "", testo_mercato: "",
+    agenzia_colore: "#1a3a5c", agenzia_logo: null, agenzia_copertina: null, agenzia_modus_operandi: "", testo_mercato: "",
     google_rating: "", google_reviews_count: "",
   });
   const [zones, setZones] = useState([]);
@@ -63,6 +65,7 @@ export default function DatiAgenzia() {
   const [reportTexts, setReportTexts] = useState(REPORT_TEXT_DEFAULTS);
   const [openGroup, setOpenGroup] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fotoDaCentrare, setFotoDaCentrare] = useState(null); // foto agente appena scelta, da centrare nel cerchio
 
   const accent = form.agenzia_colore || "#1a3a5c";
 
@@ -168,6 +171,27 @@ export default function DatiAgenzia() {
               </div>
             </div>
 
+            {/* COPERTINA PREDEFINITA */}
+            <div style={{ marginBottom: 18 }}>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#999", marginBottom: 8, textTransform: "uppercase" }}>Immagine di copertina predefinita</label>
+              <input id="copertinaAgUp" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" style={{ display: "none" }} onChange={async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { update("agenzia_copertina", await ridimensionaImmagine(f, 2000, 0.86)); } catch (err) {} }} />
+              <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+                <div onClick={() => document.getElementById("copertinaAgUp")?.click()} title="Carica l'immagine" style={{ flex: "0 0 106px", width: 106, height: 150, borderRadius: 6, overflow: "hidden", cursor: "pointer", border: form.agenzia_copertina ? "1px solid #d8dce6" : "2px dashed #d8dce6", background: form.agenzia_copertina ? "#fff" : `linear-gradient(160deg, ${accent}, ${accent}bb)`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
+                  {form.agenzia_copertina
+                    ? <img src={form.agenzia_copertina} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                    : <span style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", textAlign: "center", lineHeight: 1.4 }}>🖼️<br />Carica<br />immagine</span>}
+                </div>
+                <div style={{ fontSize: 12.5, color: "#777", lineHeight: 1.6, paddingTop: 2 }}>
+                  Va in copertina del report quando per l'immobile non carichi una foto.<br />
+                  Se manca anche questa, la copertina usa il colore dell'agenzia (come nella miniatura).
+                  <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                    <button onClick={() => document.getElementById("copertinaAgUp")?.click()} style={{ padding: "7px 14px", borderRadius: 7, border: `1.5px solid ${accent}40`, background: `${accent}08`, color: accent, cursor: "pointer", fontSize: 12, fontWeight: 600, fontFamily: "'DM Sans'" }}>{form.agenzia_copertina ? "Cambia immagine" : "🖼️ Carica immagine"}</button>
+                    {form.agenzia_copertina && <button onClick={() => update("agenzia_copertina", null)} style={{ padding: "7px 14px", borderRadius: 7, border: "1px solid #fcc", background: "#fee", color: "#c33", cursor: "pointer", fontSize: 12, fontFamily: "'DM Sans'" }}>✕ Rimuovi</button>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* GOOGLE CARD */}
             <div style={{ marginTop: 8, marginBottom: 16 }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: "#999", marginBottom: 10, textTransform: "uppercase" }}>Recensioni Google</div>
@@ -215,7 +239,7 @@ export default function DatiAgenzia() {
               <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
                 {/* Photo */}
                 <div style={{ flex: "0 0 120px", textAlign: "center" }}>
-                  <input id="agentPhotoUp" type="file" accept="image/*" style={{ display: "none" }} onChange={e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => setAgentForm(af => ({ ...af, foto: ev.target.result })); r.readAsDataURL(f); }} />
+                  <input id="agentPhotoUp" type="file" accept="image/*" style={{ display: "none" }} onChange={async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { setFotoDaCentrare(await ridimensionaImmagine(f, 1600, 0.92)); } catch (err) {} }} />
                   <div onClick={() => document.getElementById("agentPhotoUp")?.click()} style={{ width: 100, height: 100, borderRadius: "50%", overflow: "hidden", margin: "0 auto 8px", cursor: "pointer", border: `2px dashed ${agentForm.foto ? accent : "#d8dce6"}`, display: "flex", alignItems: "center", justifyContent: "center", background: agentForm.foto ? "transparent" : "#f8f9fc" }}>
                     {agentForm.foto ? <img src={agentForm.foto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: 11, color: "#999", textAlign: "center", lineHeight: 1.3 }}>📷<br/>Carica<br/>foto</span>}
                   </div>
@@ -407,6 +431,13 @@ export default function DatiAgenzia() {
           </div>
         </>)}
       </div>
+      {fotoDaCentrare && (
+        <FotoCerchio
+          src={fotoDaCentrare} accent={accent}
+          onAnnulla={() => setFotoDaCentrare(null)}
+          onConferma={(foto) => { setAgentForm(af => ({ ...af, foto })); setFotoDaCentrare(null); }}
+        />
+      )}
     </div>
   );
 }

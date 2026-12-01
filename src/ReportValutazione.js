@@ -78,10 +78,13 @@ export default function ReportValutazione({ initialData = null, onBack = null })
   const [showSelector, setShowSelector] = useState(!initialData);
   const [loading, setLoading] = useState(!initialData);
   const [globalTexts, setGlobalTexts] = useState(null);
+  const [copertinaAgenzia, setCopertinaAgenzia] = useState(null);
 
   useEffect(() => {
     (async () => {
       try { const r = await window.storage.get("report_texts"); if (r && r.value) setGlobalTexts(JSON.parse(r.value)); } catch (e) {}
+      // immagine di copertina predefinita dell'agenzia (serve anche alle valutazioni salvate prima che esistesse)
+      try { const a = await window.storage.get("agency_settings"); if (a && a.value) setCopertinaAgenzia(JSON.parse(a.value).agenzia_copertina || null); } catch (e) {}
     })();
   }, []);
 
@@ -200,6 +203,8 @@ export default function ReportValutazione({ initialData = null, onBack = null })
   const comps = (data.comparabili || []).filter(c => c.link || c.indirizzo || c.titolo || c.prezzo);
   const vendite = (data.vendite_zona || []).filter(v => v.indirizzo || v.prezzo).sort((a, b) => (b.data || "").localeCompare(a.data || ""));
   const hasFoto = data.foto_immobile && data.foto_immobile.length > 0;
+  // Copertina: foto dell'immobile, altrimenti immagine predefinita dell'agenzia, altrimenti colore dell'agenzia
+  const coverImg = data.copertina_img || data.agenzia_copertina || copertinaAgenzia || null;
   const hasComp = comps.length > 0;
   const hasVend = vendite.length > 0;
   const hasAcq = Number(data.acquirenti_numero) > 0;
@@ -257,10 +262,10 @@ export default function ReportValutazione({ initialData = null, onBack = null })
 
         {/* ══════ PAG 1 — COPERTINA ══════ */}
         <div className="rp rp-cover" style={{ ...pg, minHeight: 1123, height: 1123, position: "relative" }}>
-          {/* Sfondo: foto caricata oppure tinta agenzia */}
+          {/* Sfondo: foto dell'immobile, immagine predefinita dell'agenzia oppure tinta agenzia */}
           <div className="cover-img-wrap" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
-            {data.copertina_img ? (<>
-              <img src={data.copertina_img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {coverImg ? (<>
+              <img src={coverImg} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0.10) 50%, ${accent}e0 100%)` }} />
             </>) : (<>
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(160deg, ${accent} 0%, ${accent}ee 55%, ${accent}bb 100%)` }} />
@@ -280,7 +285,7 @@ export default function ReportValutazione({ initialData = null, onBack = null })
           {/* Titolo */}
           <div style={{ position: "absolute", left: 56, right: 56, bottom: 200, zIndex: 1 }}>
             <div style={{ fontSize: 12, letterSpacing: "4px", textTransform: "uppercase", color: "rgba(255,255,255,0.75)", marginBottom: 16 }}>{T("copertina_sopratitolo")}</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 48, fontWeight: 900, color: "#fff", lineHeight: 1.08, margin: 0, textShadow: data.copertina_img ? "0 2px 18px rgba(0,0,0,0.25)" : "none" }}>{data.titolo_valutazione || TT("copertina_titolo")}</h1>
+            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 48, fontWeight: 900, color: "#fff", lineHeight: 1.08, margin: 0, textShadow: coverImg ? "0 2px 18px rgba(0,0,0,0.25)" : "none" }}>{data.titolo_valutazione || TT("copertina_titolo")}</h1>
             <div style={{ width: 60, height: 3, background: "rgba(255,255,255,0.6)", margin: "22px 0", borderRadius: 2 }} />
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: "#fff" }}>{data.indirizzo}{data.civico ? ` ${data.civico}` : ""}</div>
             <div style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", marginTop: 6 }}>{[data.cap, data.citta].filter(Boolean).join(" ")}</div>
